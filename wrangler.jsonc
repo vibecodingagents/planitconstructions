@@ -35,7 +35,7 @@
 
   // Non-secret variables. Put secrets in the dashboard or `wrangler secret put` (see .env.example).
   "vars": {
-    "NEXT_PUBLIC_SERVER_URL": "https://planit-constructions.raghavendramarena.workers.dev",
+    "NEXT_PUBLIC_SERVER_URL": "https://planitconstructions.in",
     "LEAD_NOTIFY_EMAIL": "enquiry@planitconstructions.in",
     "EMAIL_FROM": "Planit Constructions <noreply@planitconstructions.in>"
   }

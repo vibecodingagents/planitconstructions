@@ -21,7 +21,7 @@ jobs:
       # Node scripts (migrate, build) talk to the real D1 database and R2 bucket.
       CLOUDFLARE_REMOTE: 'true'
       # Public address of the site. Change it here and in wrangler.jsonc when the domain is connected.
-      NEXT_PUBLIC_SERVER_URL: https://planit-constructions.raghavendramarena.workers.dev
+      NEXT_PUBLIC_SERVER_URL: https://planitconstructions.in
       # Only used while building; the running site reads the PAYLOAD_SECRET Worker secret.
       PAYLOAD_SECRET: build-only-placeholder
       WRANGLER_SEND_METRICS: 'false'

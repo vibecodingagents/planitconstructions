@@ -11,6 +11,11 @@ const MEDIA_FILES = '/api/media/file/'
 const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
+    // 0. One address for the site: www and workers.dev redirect to NEXT_PUBLIC_SERVER_URL.
+    const canonical = new URL(env.NEXT_PUBLIC_SERVER_URL)
+    if (url.hostname !== canonical.hostname && url.hostname !== 'localhost') {
+      return Response.redirect(`${canonical.origin}${url.pathname}${url.search}`, 301)
+    }
 
     // 1. App chunk paths contain "(" ")" (route groups) and "[" "]" (dynamic segments). The asset router
     //    redirects each to its preferred spelling, and browsers that re-encode the path then loop.
