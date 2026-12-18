@@ -52,7 +52,7 @@ export const Projects: CollectionConfig<'projects'> = {
             {
               type: 'row',
               fields: [
-                { name: 'status', type: 'select', required: true, defaultValue: 'completed', options: [...projectStatusOptions], admin: { width: '50%' } },
+                { name: 'status', type: 'select', required: true, defaultValue: 'completed', enumName: 'enum_projects_build_status', options: [...projectStatusOptions], admin: { width: '50%' } },
                 { name: 'category', type: 'select', required: true, defaultValue: 'residential', options: [...projectCategoryOptions], admin: { width: '50%' } },
               ],
             },

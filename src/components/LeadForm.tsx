@@ -110,7 +110,7 @@ export function LeadForm({ services, whatsappNumber, defaultServiceId, tone = 'l
             {state.message}
           </p>
         )}
-        <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
+        <button type="submit" disabled={pending} className={cn(tone === 'dark' ? 'btn-light' : 'btn-primary', 'w-full sm:w-auto')}>
           {pending ? 'Sending…' : 'Request a call'}
         </button>
       </div>

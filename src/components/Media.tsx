@@ -2,6 +2,7 @@ import Image from 'next/image'
 
 import type { Media as MediaDoc } from '@/payload-types'
 import { cn } from '@/utilities/cn'
+import { mediaSrc } from '@/utilities/url'
 
 type Size = 'thumbnail' | 'card' | 'hero'
 
@@ -22,7 +23,7 @@ export function Media({ media, size = 'card', fill, sizes, priority, className }
   if (!media.mimeType?.startsWith('image/')) return null
 
   const variant = media.sizes?.[size]
-  const src = variant?.url ?? media.url
+  const src = mediaSrc(variant?.url ?? media.url)
   const width = variant?.width ?? media.width ?? 1200
   const height = variant?.height ?? media.height ?? 800
   const objectPosition =

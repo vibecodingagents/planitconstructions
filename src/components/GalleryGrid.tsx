@@ -7,6 +7,7 @@ import type { Media as MediaDoc } from '@/payload-types'
 import { cn } from '@/utilities/cn'
 import type { LightboxImage } from './Lightbox'
 import { Media } from './Media'
+import { mediaSrc } from '@/utilities/url'
 
 // The lightbox JS is fetched only when a visitor first opens an image.
 const Lightbox = dynamic(() => import('./Lightbox'), { ssr: false })
@@ -14,7 +15,7 @@ const Lightbox = dynamic(() => import('./Lightbox'), { ssr: false })
 type Props = { images: MediaDoc[]; layout?: 'grid' | 'masonry' }
 
 const toLightboxImage = (media: MediaDoc): LightboxImage => ({
-  src: media.sizes?.hero?.url ?? media.url ?? '',
+  src: mediaSrc(media.sizes?.hero?.url ?? media.url ?? ''),
   alt: media.alt,
   width: media.sizes?.hero?.width ?? media.width ?? 1920,
   height: media.sizes?.hero?.height ?? media.height ?? 1280,
