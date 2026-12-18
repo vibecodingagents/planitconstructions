@@ -12,12 +12,16 @@ const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
 
-    // 1. Route-group chunks such as /_next/static/chunks/app/(frontend)/page.js contain "(" and ")".
-    //    Some clients send them percent-encoded and the asset router answers with a redirect to the
-    //    other spelling, which can loop. wrangler.jsonc sends these paths here first; serve the file.
+    // 1. App chunk paths contain "(" ")" (route groups) and "[" "]" (dynamic segments). The asset router
+    //    redirects each to its preferred spelling, and browsers that re-encode the path then loop.
+    //    wrangler.jsonc sends these paths here first: follow those redirects here and return the file.
     if (url.pathname.startsWith(APP_CHUNKS)) {
       url.pathname = decodeURIComponent(url.pathname)
-      return env.ASSETS.fetch(new Request(url, request))
+      let res = await env.ASSETS.fetch(new Request(url, request))
+      for (let hops = 0; hops < 3 && res.status >= 300 && res.status < 400 && res.headers.has('location'); hops++) {
+        res = await env.ASSETS.fetch(new Request(new URL(res.headers.get('location'), url), request))
+      }
+      return res
     }
 
     // 2. next/image reads same-origin images from static assets only, but uploads live in R2
