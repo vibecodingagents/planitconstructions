@@ -1,0 +1,43 @@
+name: Deploy to Cloudflare
+
+# Builds the site and deploys it to Cloudflare Workers on every push to these branches,
+# or on demand from the Actions tab. Needs one repository secret: CLOUDFLARE_API_TOKEN.
+on:
+  push:
+    branches: [main, claude/kind-brown-0stor1]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 0bb7975ffecd761adb4318929a3f0401
+      # Node scripts (migrate, build) talk to the real D1 database and R2 bucket.
+      CLOUDFLARE_REMOTE: 'true'
+      # Public address of the site. Change it here and in wrangler.jsonc when the domain is connected.
+      NEXT_PUBLIC_SERVER_URL: https://planit-constructions.raghavendramarena.workers.dev
+      # Only used while building; the running site reads the PAYLOAD_SECRET Worker secret.
+      PAYLOAD_SECRET: build-only-placeholder
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Apply database migrations
+        run: pnpm cf:migrate
+      - name: Build
+        run: pnpm exec opennextjs-cloudflare build
+      - name: Deploy
+        run: pnpm exec opennextjs-cloudflare deploy
