@@ -13,7 +13,6 @@ const nextConfig: NextConfig = {
     localPatterns: [{ pathname: '/api/media/file/**' }],
     remotePatterns: [
       ...toPattern(process.env.NEXT_PUBLIC_SERVER_URL),
-      ...toPattern(process.env.S3_PUBLIC_URL),
       { protocol: 'https', hostname: 'i.ytimg.com' },
     ],
     formats: ['image/avif', 'image/webp'],

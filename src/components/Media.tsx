@@ -35,8 +35,9 @@ export function Media({ media, size = 'card', fill, sizes, priority, className }
       alt={media.alt}
       {...(fill ? { fill: true } : { width, height })}
       sizes={sizes ?? (fill ? '100vw' : undefined)}
-      priority={priority}
-      loading={priority ? undefined : 'lazy'}
+      // Next 16 replaced `priority`; above-the-fold images load eagerly at high priority.
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
       className={cn('object-cover', className)}
       style={objectPosition ? { objectPosition } : undefined}
     />

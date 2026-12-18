@@ -1,28 +1,31 @@
-import type { postgresAdapter } from '@payloadcms/db-postgres'
 import type { Config } from 'payload'
-
-type PoolConfig = Parameters<typeof postgresAdapter>[0]['pool']
+import type { getPlatformProxy } from 'wrangler'
 
 /** True when running inside the Cloudflare Workers runtime (workerd). */
 export const isCloudflareWorker =
   typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers'
 
 /**
- * Postgres connection settings.
- * - Node (local dev, build, seed): DATABASE_URI with a normal pool.
- * - Cloudflare Workers: the HYPERDRIVE binding's connection string. Sockets cannot be shared
- *   between Worker requests, so every connection is used once (Hyperdrive does the pooling).
+ * The Cloudflare bindings (D1 database, R2 media bucket).
+ * - In the Worker: the real bindings, from OpenNext.
+ * - In Node (next dev/build, payload CLI, seed): wrangler's platform proxy. It uses a local
+ *   D1/R2 under .wrangler/ unless CLOUDFLARE_REMOTE=true, which talks to the real Cloudflare
+ *   resources (used by the deploy, migrate and seed scripts).
  */
-export const databaseConnection = async (): Promise<PoolConfig> => {
-  if (!isCloudflareWorker) return { connectionString: process.env.DATABASE_URI ?? '' }
-
-  const { getCloudflareContext } = await import('@opennextjs/cloudflare')
-  const { env } = await getCloudflareContext({ async: true })
-  return {
-    connectionString: env.HYPERDRIVE?.connectionString ?? process.env.DATABASE_URI ?? '',
-    max: 5,
-    maxUses: 1,
+export const cloudflareEnv = async (): Promise<CloudflareEnv> => {
+  if (isCloudflareWorker) {
+    const { getCloudflareContext } = await import('@opennextjs/cloudflare')
+    return (await getCloudflareContext({ async: true })).env
   }
+  // A computed specifier keeps wrangler (a Node-only CLI) out of the Worker bundle: bundlers
+  // inline a plain string constant, but not the result of a call.
+  const specifier = '__wrangler'.replaceAll('_', '')
+  const wrangler = (await import(/* webpackIgnore: true */ specifier)) as { getPlatformProxy: typeof getPlatformProxy }
+  const proxy = await wrangler.getPlatformProxy<CloudflareEnv>({
+    environment: process.env.CLOUDFLARE_ENV,
+    remoteBindings: process.env.CLOUDFLARE_REMOTE === 'true',
+  })
+  return proxy.env
 }
 
 type Sharp = NonNullable<Config['sharp']>

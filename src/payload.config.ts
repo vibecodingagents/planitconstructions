@@ -1,10 +1,10 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { postgresAdapter } from '@payloadcms/db-postgres'
+import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { s3Storage } from '@payloadcms/storage-s3'
+import { r2Storage } from '@payloadcms/storage-r2'
 import { buildConfig, type Plugin } from 'payload'
 
 import { FAQs } from './collections/FAQs'
@@ -21,7 +21,7 @@ import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { HomePage } from './globals/HomePage'
 import { SiteSettings } from './globals/SiteSettings'
-import { databaseConnection, loadSharp, workerLogger } from './lib/runtime'
+import { cloudflareEnv, loadSharp, workerLogger } from './lib/runtime'
 import { getServerSideURL } from './utilities/url'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -35,7 +35,7 @@ const parseFrom = (from = ''): { name: string; address: string } => {
 }
 
 const sender = parseFrom(process.env.EMAIL_FROM)
-const [db, sharp] = await Promise.all([databaseConnection(), loadSharp()])
+const [cloudflare, sharp] = await Promise.all([cloudflareEnv(), loadSharp()])
 
 const plugins: Plugin[] = [
   seoPlugin({
@@ -47,28 +47,7 @@ const plugins: Plugin[] = [
       return `${getServerSideURL()}${prefix}/${doc?.slug ?? ''}`
     },
   }),
-  s3Storage({
-    enabled: Boolean(process.env.S3_BUCKET),
-    collections: {
-      media: process.env.S3_PUBLIC_URL
-        ? {
-            disablePayloadAccessControl: true,
-            generateFileURL: ({ filename, prefix }) =>
-              [process.env.S3_PUBLIC_URL, prefix, filename].filter(Boolean).join('/'),
-          }
-        : true,
-    },
-    bucket: process.env.S3_BUCKET ?? '',
-    config: {
-      endpoint: process.env.S3_ENDPOINT || undefined,
-      region: process.env.S3_REGION || 'auto',
-      forcePathStyle: true,
-      credentials: {
-        accessKeyId: process.env.S3_ACCESS_KEY_ID ?? '',
-        secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? '',
-      },
-    },
-  }),
+  r2Storage({ bucket: cloudflare.R2, collections: { media: true } }),
 ]
 
 export default buildConfig({
@@ -88,7 +67,7 @@ export default buildConfig({
   collections: [Pages, Services, Projects, Testimonials, FAQs, Jobs, Leads, Media, Users],
   globals: [SiteSettings, Header, Footer, HomePage],
   editor,
-  db: postgresAdapter({ pool: db }),
+  db: sqliteD1Adapter({ binding: cloudflare.D1 }),
   email: process.env.RESEND_API_KEY
     ? resendAdapter({
         apiKey: process.env.RESEND_API_KEY,

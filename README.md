@@ -10,59 +10,51 @@ Reference for structure and section flow: harishmane.com. **Do not copy its text
 
 | Layer | Tool |
 |---|---|
-| Framework | Next.js 15 (App Router, TypeScript) |
+| Framework | Next.js 16.4 (App Router, TypeScript) — see DECISIONS.md |
 | CMS / Admin | Payload CMS 3 (runs inside the Next.js app) |
 | Styling | Tailwind CSS |
-| Database | Postgres (Neon or Supabase) via `@payloadcms/db-postgres` |
-| Media storage | Cloudflare R2 (`@payloadcms/storage-s3`) or Vercel Blob (`@payloadcms/storage-vercel-blob`) |
+| Database | Cloudflare D1 via `@payloadcms/db-d1-sqlite` |
+| Media storage | Cloudflare R2 via `@payloadcms/storage-r2` |
 | Rich text | Lexical (`@payloadcms/richtext-lexical`) |
 | Email | Resend (`@payloadcms/email-resend`) |
 | SEO | `@payloadcms/plugin-seo` |
-| Hosting | Vercel |
+| Hosting | Cloudflare Workers via OpenNext (`@opennextjs/cloudflare`) |
 
 ---
 
 ## Getting started
 
 ```bash
-# 1. Create the project from the Payload website template
-npx create-payload-app@latest planit-constructions -t website --db postgres
-
-cd planit-constructions
-
-# 2. Configure env
-cp .env.example .env   # fill in values below
-
-# 3. Run
+cp .env.example .env   # set PAYLOAD_SECRET at least
 pnpm install
+pnpm migrate           # create the local D1 database (stored in .wrangler/state)
+pnpm seed              # optional: fill it with placeholder content
 pnpm dev               # site: http://localhost:3000  admin: http://localhost:3000/admin
 ```
 
-On first run, open `/admin` and create the first Admin user.
+On first run, open `/admin` and create the first user (it becomes an Admin).
 
-### Environment variables (`.env.example`)
+Locally, D1 and R2 are emulated by wrangler, so no Cloudflare account is needed to develop.
 
-```env
-DATABASE_URI=postgres://user:pass@host/db
-PAYLOAD_SECRET=change-me-long-random-string
-NEXT_PUBLIC_SERVER_URL=http://localhost:3000
+### Environment variables
 
-# Media storage (pick one)
-S3_BUCKET=
-S3_ACCESS_KEY_ID=
-S3_SECRET_ACCESS_KEY=
-S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
-S3_REGION=auto
-# BLOB_READ_WRITE_TOKEN=
+Every variable the code reads is listed, with comments, in `.env.example`:
+`PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`, `PREVIEW_SECRET`, `RESEND_API_KEY`, `LEAD_NOTIFY_EMAIL`,
+`EMAIL_FROM`, `REVALIDATE_SECRET`, `PAYLOAD_LOG_LEVEL`, and for scripts `CLOUDFLARE_API_TOKEN`,
+`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_REMOTE`, `CLOUDFLARE_ENV`.
+The database and media bucket are bindings in `wrangler.jsonc`, not variables.
 
-# Email
-RESEND_API_KEY=
-LEAD_NOTIFY_EMAIL=enquiry@planitconstructions.in
-EMAIL_FROM=Planit Constructions <noreply@planitconstructions.in>
+### Useful scripts
 
-# Revalidation
-REVALIDATE_SECRET=change-me
-```
+| Script | What it does |
+|---|---|
+| `pnpm dev` / `pnpm build` / `pnpm lint` / `pnpm typecheck` | Usual Next.js tasks |
+| `pnpm seed` | Replace content in the local database with placeholder content |
+| `pnpm migrate:create <name>` | After changing a collection, global or block: write a new migration |
+| `pnpm cf:migrate` | Apply migrations to the real D1 database |
+| `pnpm cf:seed` | Seed the real D1/R2 (first launch only: it replaces content) |
+| `pnpm cf:deploy` | Migrate, build and deploy the Worker |
+| `pnpm cf:preview` | Build the Worker and run it locally |
 
 ---
 
@@ -267,40 +259,54 @@ Every block has a `config.ts` (Payload fields) and a `Component.tsx` (frontend).
 
 ---
 
-## Deployment
+## Deployment (Cloudflare)
 
-1. Push to GitHub and import the repo into Vercel.
-2. Add all env variables in Vercel → Settings → Environment Variables.
-3. Add domains `planitconstructions.in` and `www.planitconstructions.in`, redirecting `www` to the apex.
-4. DNS at the registrar: `A @ 76.76.21.21` and `CNAME www cname.vercel-dns.com`
-5. Verify `planitconstructions.in` in Resend (SPF and DKIM records).
-6. After the first deploy, create the Admin user at `/admin`, fill in SiteSettings, then add content.
+One-time setup, with `CLOUDFLARE_API_TOKEN` set (token with Workers Scripts, D1, R2 and Workers Routes edit rights):
+
+1. Create the resources and paste the two D1 ids into `wrangler.jsonc`:
+   ```bash
+   npx wrangler d1 create planit-db
+   npx wrangler d1 create planit-next-tags
+   npx wrangler r2 bucket create planit-media
+   npx wrangler r2 bucket create planit-next-cache
+   ```
+2. Add secrets to the Worker (`npx wrangler secret put NAME`): `PAYLOAD_SECRET`, `PREVIEW_SECRET`,
+   `REVALIDATE_SECRET`, `RESEND_API_KEY`. Plain values (`NEXT_PUBLIC_SERVER_URL`, `LEAD_NOTIFY_EMAIL`,
+   `EMAIL_FROM`) are under `vars` in `wrangler.jsonc`.
+3. Deploy: `pnpm cf:deploy` (applies migrations, builds against the real D1, deploys).
+4. First launch only: `pnpm cf:seed` for placeholder content, or skip it and add real content in `/admin`.
+5. Domain: add `planitconstructions.in` to Cloudflare, then add it and `www` as Custom Domains on the
+   Worker (Workers → planit-constructions → Settings → Domains), redirecting `www` to the apex.
+6. Verify `planitconstructions.in` in Resend (SPF and DKIM records in Cloudflare DNS).
+7. Open `/admin`, create the first Admin user, fill in Site Settings, then add content.
+
+Every later release is just `pnpm cf:deploy`. Content edits in `/admin` go live without a deploy.
 
 ---
 
 ## Build checklist
 
-- [ ] Scaffold from the Payload website template, connect Postgres and storage
-- [ ] Globals: SiteSettings, Header, Footer, HomePage
-- [ ] Collections: Services, Projects, Testimonials, FAQs, Jobs, Pages, Leads, Media, Users with roles
-- [ ] Blocks plus `RenderBlocks`
-- [ ] Layout: Header, Footer, WhatsApp button
-- [ ] Home page
-- [ ] Services list and detail pages
-- [ ] Projects list (with filters) and detail page (with lightbox)
-- [ ] About, Work Cycle, Careers, FAQs, Contact, Terms, Privacy
-- [ ] Lead form, server action, Resend email
-- [ ] Revalidation hooks, drafts and preview
-- [ ] SEO: metadata, sitemap, robots, JSON-LD
-- [ ] Seed script with sample content (`pnpm seed`)
-- [ ] Lighthouse and mobile QA
+- [x] Scaffold from the Payload website template, connect the database (Cloudflare D1) and storage (R2)
+- [x] Globals: SiteSettings, Header, Footer, HomePage
+- [x] Collections: Services, Projects, Testimonials, FAQs, Jobs, Pages, Leads, Media, Users with roles
+- [x] Blocks plus `RenderBlocks`
+- [x] Layout: Header, Footer, WhatsApp button
+- [x] Home page
+- [x] Services list and detail pages
+- [x] Projects list (with filters) and detail page (with lightbox)
+- [x] About, Work Cycle, Careers, FAQs, Contact, Terms, Privacy
+- [x] Lead form, server action, Resend email
+- [x] Revalidation hooks, drafts and preview
+- [x] SEO: metadata, sitemap, robots, JSON-LD
+- [x] Seed script with sample content (`pnpm seed`)
+- [x] Lighthouse and mobile QA (mobile: performance 92–95, accessibility 94–97, best practices 100, SEO 100)
 - [ ] Deploy and connect the domain
 
 ---
 
 ## Content needed from the client
 
-- [ ] Logo (SVG/PNG), brand colours
+- [x] Logo (received as a 150 px JPEG; an SVG or large PNG would be sharper), brand colours (black and white, from the logo)
 - [ ] Phone numbers, email, office address, Google Maps link, city
 - [ ] Final list of services, with a short description of each
 - [ ] Project photos, grouped by project, with location, sq ft, year and status
