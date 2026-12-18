@@ -12,8 +12,8 @@
   //   npx wrangler r2 bucket create planit-media
   // "remote": true lets CLOUDFLARE_REMOTE=true scripts (migrate, seed, build) reach the real ones.
   "d1_databases": [
-    { "binding": "D1", "database_name": "planit-db", "database_id": "REPLACE_WITH_D1_ID", "remote": true },
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "planit-next-tags", "database_id": "REPLACE_WITH_TAGS_D1_ID", "remote": true }
+    { "binding": "D1", "database_name": "planit-db", "database_id": "c5c241ff-e810-4abf-b071-a452e03cfbf5", "remote": true },
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "planit-next-tags", "database_id": "edb4fa79-053e-4b58-8aa8-bab2385d4030", "remote": true }
   ],
 
   // Next.js cache for statically generated pages (see open-next.config.ts).
