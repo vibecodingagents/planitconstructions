@@ -8,7 +8,7 @@ import { type CollectionSlug, getPayload, type Payload, type RequestContext } fr
 
 import type { Media } from '../payload-types'
 import { faqs, jobs, projectDescription, projects, serviceContent, services, testimonials, workSteps } from './content'
-import { monogram, placeholderImage, placeholderPdf, type PlaceholderKind } from './images'
+import { logoImage, logoOriginal, placeholderImage, placeholderPdf, type PlaceholderKind } from './images'
 import { p, richText } from './lexical'
 
 const context: RequestContext = { disableRevalidate: true }
@@ -33,12 +33,16 @@ const uploadFile = async (payload: Payload, alt: string, data: Buffer, name: str
 async function seed(): Promise<void> {
   const payload = await getPayload({ config })
   payload.logger.info('Seeding: clearing existing content…')
+  // Home page blocks hold required media relations, so empty them before media is removed.
+  await payload.updateGlobal({ slug: 'home-page', data: { layout: [] }, context })
   for (const collection of RESET) {
-    await payload.delete({ collection, where: { id: { exists: true } }, context, overrideAccess: true })
+    const { docs } = await payload.find({ collection, limit: 0, depth: 0, pagination: false, draft: true })
+    for (const doc of docs) await payload.delete({ collection, id: doc.id, context, overrideAccess: true })
   }
 
   payload.logger.info('Seeding: generating placeholder media…')
-  const favicon = await uploadFile(payload, 'Planit Constructions monogram', await monogram('P'), 'favicon.png', 'image/png')
+  const logo = await uploadFile(payload, 'Plan It – Designing Tomorrow logo', await logoImage(), 'planit-logo.png', 'image/png')
+  const favicon = await uploadFile(payload, 'Plan It logo', await logoOriginal(), 'planit-favicon.jpg', 'image/jpeg')
   const brochure = await uploadFile(payload, 'Planit Constructions brochure', placeholderPdf(), 'planit-brochure.pdf', 'application/pdf')
   const heroImage = await uploadImage(payload, 'Contemporary two-storey home at dusk')
   const aboutImage = await uploadImage(payload, 'Planit team reviewing drawings on site')
@@ -165,6 +169,7 @@ async function seed(): Promise<void> {
     context,
     data: {
       siteName: 'Planit Constructions',
+      logo: logo.id,
       favicon: favicon.id,
       brochure: brochure.id,
       phones: [
@@ -244,8 +249,8 @@ async function seed(): Promise<void> {
   payload.logger.info(`Seed complete: ${imageCount} placeholder images, ${projects.length} projects, ${services.length} services.`)
 }
 
-await seed().catch((err: { message?: string; data?: { errors?: unknown } }) => {
-  console.error(err.message, JSON.stringify(err.data?.errors ?? null))
+await seed().catch((err: { message?: string; cause?: unknown; data?: { errors?: unknown } }) => {
+  console.error(err.message, err.cause, JSON.stringify(err.data?.errors ?? null))
   process.exit(1)
 })
 process.exit(0)

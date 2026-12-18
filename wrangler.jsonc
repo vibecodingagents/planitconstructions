@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "planit-constructions",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-08-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+
+  // Postgres (Neon / Supabase) through Hyperdrive. Create it with:
+  //   npx wrangler hyperdrive create planit-db --connection-string="postgres://…"
+  // and paste the id below. `localConnectionString` is used by `pnpm cf:preview`.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_WITH_HYPERDRIVE_ID",
+      "localConnectionString": "postgres://postgres:postgres@localhost:5432/planit"
+    }
+  ],
+
+  // Next.js cache for statically generated pages (see open-next.config.ts).
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "planit-next-cache" }],
+  "d1_databases": [
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "planit-next-tags", "database_id": "REPLACE_WITH_D1_ID" }
+  ],
+  // Lets the Worker call itself to regenerate pages in the background.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "planit-constructions" }],
+  // next/image resizing on Cloudflare (sharp cannot run in Workers).
+  "images": { "binding": "IMAGES" },
+
+  // Non-secret variables. Put secrets in the dashboard or `wrangler secret put` (see .env.example).
+  "vars": {
+    "NEXT_PUBLIC_SERVER_URL": "https://planitconstructions.in",
+    "LEAD_NOTIFY_EMAIL": "enquiry@planitconstructions.in",
+    "EMAIL_FROM": "Planit Constructions <noreply@planitconstructions.in>",
+    "S3_REGION": "auto"
+  }
+}

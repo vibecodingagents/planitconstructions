@@ -1,4 +1,7 @@
+import { readFile } from 'fs/promises'
+import path from 'path'
 import sharp from 'sharp'
+import { fileURLToPath } from 'url'
 
 /**
  * Generates original abstract placeholder artwork (no third-party photos), so the seeded
@@ -6,10 +9,10 @@ import sharp from 'sharp'
  */
 
 const palettes = [
-  { sky: ['#f3e3cf', '#d9b48f'], walls: ['#fbf8f2', '#e9e1d3', '#8a5a3b'], ground: '#6f7d5a', accent: '#c9a66b' },
-  { sky: ['#dfe8ee', '#a9bfcc'], walls: ['#f7f4ee', '#d8d0c2', '#3e4a52'], ground: '#5d6b4c', accent: '#b98a63' },
-  { sky: ['#f6d8c3', '#c98f6b'], walls: ['#fffaf3', '#ece6db', '#6b4429'], ground: '#7c845d', accent: '#e2c08d' },
-  { sky: ['#e9e4da', '#bfb3a0'], walls: ['#ffffff', '#ddd5c7', '#1d1c1a'], ground: '#55603f', accent: '#c9a66b' },
+  { sky: ['#f2f2f0', '#d6d6d3'], walls: ['#ffffff', '#e4e4e1', '#1a1a1a'], ground: '#6d7563', accent: '#bdbdb8' },
+  { sky: ['#e8ebee', '#b9c0c6'], walls: ['#fafafa', '#d9d9d6', '#2b2b2b'], ground: '#5f6a58', accent: '#a9a9a4' },
+  { sky: ['#efefec', '#c9c9c4'], walls: ['#ffffff', '#ececea', '#3a3a3a'], ground: '#727a66', accent: '#d0d0cb' },
+  { sky: ['#e4e4e2', '#a9a9a6'], walls: ['#f7f7f5', '#d2d2ce', '#111111'], ground: '#59624f', accent: '#bfbfba' },
 ]
 
 /** Small deterministic PRNG so the seed produces the same images every run. */
@@ -98,15 +101,17 @@ export const placeholderImage = async (kind: PlaceholderKind, seed: number, W = 
     .toBuffer()
 }
 
-/** Square monogram used as the seeded favicon. */
-export const monogram = async (letter: string): Promise<Buffer> =>
-  sharp(
-    Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" rx="96" fill="#8a5a3b"/><text x="256" y="350" text-anchor="middle" font-family="Georgia, serif" font-size="300" fill="#f7f4ee">${letter}</text></svg>`,
-    ),
-  )
-    .png()
-    .toBuffer()
+const LOGO_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'assets/planit-logo.jpg')
+
+/**
+ * The client's logo, cropped to its artwork with a small margin. Pixels and colours are
+ * left exactly as supplied (lossless PNG output).
+ */
+export const logoImage = (): Promise<Buffer> =>
+  sharp(LOGO_PATH).extract({ left: 13, top: 12, width: 126, height: 112 }).png().toBuffer()
+
+/** The logo file exactly as supplied, used as the favicon. */
+export const logoOriginal = (): Promise<Buffer> => readFile(LOGO_PATH)
 
 /** A minimal one-page PDF, standing in for the client's brochure. */
 export const placeholderPdf = (): Buffer => {

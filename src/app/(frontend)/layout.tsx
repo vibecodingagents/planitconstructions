@@ -16,7 +16,7 @@ import './globals.css'
 const serif = Fraunces({ subsets: ['latin'], variable: '--font-serif', display: 'swap', axes: ['opsz'] })
 const sans = Manrope({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
 
-export const viewport: Viewport = { themeColor: '#f7f4ee', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { themeColor: '#ffffff', width: 'device-width', initialScale: 1 }
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings()

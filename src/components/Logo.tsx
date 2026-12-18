@@ -9,7 +9,7 @@ export function Logo({ logo, siteName, className }: Props) {
   return (
     <Link href="/" className={className} aria-label={`${siteName} home`}>
       {logo && typeof logo === 'object' ? (
-        <Media media={logo} size="thumbnail" className="h-10 w-auto object-contain" sizes="200px" priority />
+        <Media media={logo} size="thumbnail" className="h-12 w-auto object-contain lg:h-14" sizes="160px" priority />
       ) : (
         <span className="font-serif text-xl tracking-tight sm:text-2xl">{siteName}</span>
       )}

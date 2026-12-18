@@ -9,22 +9,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Monochrome, matching the black-and-white Planit logo.
         brand: {
-          DEFAULT: '#8a5a3b',
-          dark: '#6b4429',
-          light: '#b98a63',
+          DEFAULT: '#111111',
+          dark: '#333333',
         },
-        accent: '#c9a66b',
+        accent: '#9a9a9a',
         ink: {
-          DEFAULT: '#1d1c1a',
-          soft: '#4a4743',
-          muted: '#6f6a63',
+          DEFAULT: '#111111',
+          soft: '#3f3f3f',
+          muted: '#6b6b6b',
         },
         sand: {
-          DEFAULT: '#f7f4ee',
-          dark: '#ece6db',
+          DEFAULT: '#ffffff',
+          dark: '#f3f3f1',
         },
-        line: '#ddd5c7',
+        line: '#e2e2df',
       },
       fontFamily: {
         serif: ['var(--font-serif)', 'Georgia', 'serif'],

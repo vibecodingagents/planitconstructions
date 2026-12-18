@@ -13,7 +13,7 @@ export function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
         </div>
       )}
       {rating > 0 && (
-        <div className="mb-4 flex gap-0.5 text-accent" aria-label={`${rating} out of 5 stars`} role="img">
+        <div className="mb-4 flex gap-0.5 text-ink" aria-label={`${rating} out of 5 stars`} role="img">
           {Array.from({ length: rating }, (_, i) => <Icon key={i} name="star" size={16} />)}
         </div>
       )}

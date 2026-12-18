@@ -13,6 +13,7 @@ declare global {
       S3_PUBLIC_URL?: string
       RESEND_API_KEY?: string
       LEAD_NOTIFY_EMAIL?: string
+      PAYLOAD_LOG_LEVEL?: string
       EMAIL_FROM?: string
       REVALIDATE_SECRET?: string
     }

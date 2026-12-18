@@ -6,7 +6,6 @@ import { resendAdapter } from '@payloadcms/email-resend'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { buildConfig, type Plugin } from 'payload'
-import sharp from 'sharp'
 
 import { FAQs } from './collections/FAQs'
 import { Jobs } from './collections/Jobs'
@@ -22,7 +21,7 @@ import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { HomePage } from './globals/HomePage'
 import { SiteSettings } from './globals/SiteSettings'
-import { databaseConnection, isCloudflareWorker } from './lib/runtime'
+import { databaseConnection, loadSharp, workerLogger } from './lib/runtime'
 import { getServerSideURL } from './utilities/url'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -36,7 +35,7 @@ const parseFrom = (from = ''): { name: string; address: string } => {
 }
 
 const sender = parseFrom(process.env.EMAIL_FROM)
-const db = await databaseConnection()
+const [db, sharp] = await Promise.all([databaseConnection(), loadSharp()])
 
 const plugins: Plugin[] = [
   seoPlugin({
@@ -101,7 +100,8 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET ?? '',
   // sharp is a native module and cannot run inside a Cloudflare Worker. Image sizes are
   // generated wherever Node runs (local admin, seed script); on Workers next/image resizes.
-  sharp: isCloudflareWorker ? undefined : sharp,
+  sharp,
+  logger: workerLogger,
   cors: [getServerSideURL()],
   csrf: [getServerSideURL()],
   graphQL: { disable: true },
