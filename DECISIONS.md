@@ -59,3 +59,7 @@ Where the README was ambiguous, or a requirement changed during the build, the s
 * Fonts: Fraunces (serif headings) + Manrope (sans body) via `next/font`.
 * Animations are CSS only (scroll-driven reveal where supported, hover transitions), disabled for `prefers-reduced-motion`.
 * Seed images are **generated abstract placeholders** (no third-party photos), labelled "Placeholder image".
+
+## Password hashing on Workers
+
+Cloudflare Workers reject PBKDF2 above 100,000 iterations, so `auth.passwordHashIterations` is set to 100000 in payload.config.ts (Payload defaults to 600,000).

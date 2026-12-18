@@ -77,6 +77,8 @@ export default buildConfig({
     : undefined,
   plugins,
   secret: process.env.PAYLOAD_SECRET ?? '',
+  // Cloudflare Workers support at most 100k PBKDF2 iterations (Payload's default is 600k).
+  auth: { passwordHashIterations: 100000 },
   // sharp is a native module and cannot run inside a Cloudflare Worker. Image sizes are
   // generated wherever Node runs (local admin, seed script); on Workers next/image resizes.
   sharp,
