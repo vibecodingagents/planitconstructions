@@ -7,6 +7,8 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
+    // Serve files only at their exact path, like Next.js (required by OpenNext with run_worker_first).
+    "html_handling": "none",
     // Route-group chunks (paths with "(" ")") go through custom-worker.js; see the comment there.
     "run_worker_first": ["/_next/static/chunks/app/*"]
   },
