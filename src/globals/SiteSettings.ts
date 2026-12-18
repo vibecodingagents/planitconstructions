@@ -52,7 +52,7 @@ export const SiteSettings: GlobalConfig = {
                   type: 'row',
                   fields: [
                     { name: 'label', type: 'text', admin: { width: '40%', description: 'e.g. Sales' } },
-                    { name: 'number', type: 'text', required: true, admin: { width: '60%', description: 'e.g. +91 94483 98703' } },
+                    { name: 'number', type: 'text', required: true, admin: { width: '60%', description: 'e.g. +91 72040 77007' } },
                   ],
                 },
               ],
@@ -60,7 +60,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'whatsappNumber',
               type: 'text',
-              admin: { description: 'International format without spaces, e.g. 919448398703' },
+              admin: { description: 'International format without spaces, e.g. 917204077007' },
             },
             { name: 'email', type: 'email' },
             { name: 'address', type: 'textarea' },
