@@ -1249,14 +1249,14 @@ export interface SiteSetting {
          */
         label?: string | null;
         /**
-         * e.g. +91 98765 43210
+         * e.g. +91 94483 98703
          */
         number: string;
         id?: string | null;
       }[]
     | null;
   /**
-   * International format without spaces, e.g. 919876543210
+   * International format without spaces, e.g. 919448398703
    */
   whatsappNumber?: string | null;
   email?: string | null;

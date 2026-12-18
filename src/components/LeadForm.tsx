@@ -71,7 +71,7 @@ export function LeadForm({ services, whatsappNumber, defaultServiceId, tone = 'l
       <div>
         <label htmlFor="lead-phone" className={labelClass}>Mobile number *</label>
         <input id="lead-phone" name="phone" type="tel" inputMode="tel" required autoComplete="tel"
-          placeholder="98765 43210" className="field"
+          placeholder="Your phone number" className="field"
           aria-invalid={Boolean(errors.phone)} aria-describedby={describedBy('phone')} />
         {errorFor('phone')}
       </div>

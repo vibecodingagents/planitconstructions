@@ -173,10 +173,9 @@ async function seed(): Promise<void> {
       favicon: favicon.id,
       brochure: brochure.id,
       phones: [
-        { label: 'Sales', number: '+91 98765 43210' },
-        { label: 'Office', number: '+91 80 4000 0000' },
+        { label: 'Call us', number: '+91 94483 98703' },
       ],
-      whatsappNumber: '919876543210',
+      whatsappNumber: '919448398703',
       email: 'enquiry@planitconstructions.in',
       address: 'Planit Constructions\n2nd Floor, Sample Building, MG Road\nBengaluru, Karnataka 560001',
       mapEmbedUrl: 'https://www.google.com/maps?q=MG+Road+Bengaluru&output=embed',
