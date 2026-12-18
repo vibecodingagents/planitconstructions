@@ -1,10 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "planit-constructions",
-  "main": ".open-next/worker.js",
+  "main": "custom-worker.js",
   "compatibility_date": "2025-08-15",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    // Route-group chunks (paths with "(" ")") go through custom-worker.js; see the comment there.
+    "run_worker_first": ["/_next/static/chunks/app/*"]
+  },
   "observability": { "enabled": true },
 
   // Payload's database and media. Create them once with:
