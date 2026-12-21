@@ -34,6 +34,8 @@
   "images": { "binding": "IMAGES" },
 
   // Non-secret variables. Put secrets in the dashboard or `wrangler secret put` (see .env.example).
+  // Lead notifications (src/lib/email/cloudflareAdapter.ts). Email Routing only delivers to verified addresses.
+  "send_email": [{ "name": "SEND_EMAIL", "destination_address": "planit.designingtomorrow@gmail.com" }],
   "vars": {
     "NEXT_PUBLIC_SERVER_URL": "https://planitconstructions.in",
     "LEAD_NOTIFY_EMAIL": "planit.designingtomorrow@gmail.com",
