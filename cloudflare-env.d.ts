@@ -5,6 +5,8 @@ interface CloudflareEnv {
   D1: Parameters<typeof import('@payloadcms/db-d1-sqlite').sqliteD1Adapter>[0]['binding']
   /** Uploaded media (Cloudflare R2). */
   R2: import('@payloadcms/storage-r2').R2StorageOptions['bucket']
+  /** Set by custom-worker.js when the SEND_EMAIL (Email Routing) binding exists. */
+  MAILER?: import('@/lib/email/cloudflareAdapter').CloudflareMailer
 }
 
 interface Fetcher {

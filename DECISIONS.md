@@ -63,3 +63,7 @@ Where the README was ambiguous, or a requirement changed during the build, the s
 ## Password hashing on Workers
 
 Cloudflare Workers reject PBKDF2 above 100,000 iterations, so `auth.passwordHashIterations` is set to 100000 in payload.config.ts (Payload defaults to 600,000).
+
+## Lead emails through Cloudflare Email Routing
+
+The site is fully on Cloudflare, so lead notifications are sent with a Cloudflare Email Routing `send_email` binding (`SEND_EMAIL` in wrangler.jsonc) through `src/lib/email/cloudflareAdapter.ts`. custom-worker.js wraps the binding as `MAILER`, because `EmailMessage` is only importable in the Worker entry. Email Routing only delivers to verified destination addresses, so LEAD_NOTIFY_EMAIL must be a verified address. When RESEND_API_KEY is set, the Resend adapter is used instead and can send to any address.

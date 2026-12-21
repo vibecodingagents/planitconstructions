@@ -1,6 +1,7 @@
 // Cloudflare Worker entry (wrangler.jsonc "main"). Wraps the worker OpenNext builds into
 // .open-next/worker.js to fix two gaps between Next.js and Cloudflare static assets.
 // Not type-checked (see tsconfig exclude): .open-next/ only exists after `opennextjs-cloudflare build`.
+import { EmailMessage } from 'cloudflare:email'
 import openNext from './.open-next/worker.js'
 
 export { BucketCachePurge, DOQueueHandler, DOShardedTagCache } from './.open-next/worker.js'
@@ -40,7 +41,12 @@ const worker = {
         return new Response(await res.arrayBuffer(), res)
       },
     }
-    return openNext.fetch(request, { ...env, ASSETS: assets }, ctx)
+    // 3. Payload's email adapter (src/lib/email/cloudflareAdapter.ts) sends through this when the
+    //    SEND_EMAIL Email Routing binding is configured. EmailMessage only exists in workerd.
+    const mailer = env.SEND_EMAIL && {
+      send: (from, to, raw) => env.SEND_EMAIL.send(new EmailMessage(from, to, raw)),
+    }
+    return openNext.fetch(request, { ...env, ASSETS: assets, MAILER: mailer || undefined }, ctx)
   },
 }
 

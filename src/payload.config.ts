@@ -2,6 +2,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
+import { cloudflareEmailAdapter } from '@/lib/email/cloudflareAdapter'
 import { resendAdapter } from '@payloadcms/email-resend'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { r2Storage } from '@payloadcms/storage-r2'
@@ -74,7 +75,13 @@ export default buildConfig({
         defaultFromAddress: sender.address,
         defaultFromName: sender.name,
       })
-    : undefined,
+    : cloudflare.MAILER
+      ? cloudflareEmailAdapter({
+          mailer: cloudflare.MAILER,
+          defaultFromAddress: sender.address,
+          defaultFromName: sender.name,
+        })
+      : undefined,
   plugins,
   secret: process.env.PAYLOAD_SECRET ?? '',
   // Cloudflare Workers support at most 100k PBKDF2 iterations (Payload's default is 600k).
